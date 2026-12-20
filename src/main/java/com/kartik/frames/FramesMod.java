@@ -1,10 +1,10 @@
 package com.kartik.frames;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
-import org.lwjgl.glfw.GLFW;
 
 public class FramesMod implements ClientModInitializer {
     private boolean altWas, ctrlWas, kWas;
@@ -16,13 +16,12 @@ public class FramesMod implements ClientModInitializer {
     }
 
     private static boolean down(Minecraft mc, int... keys) {
-        long h = mc.getWindow().handle();
-        for (int k : keys) if (GLFW.glfwGetKey(h, k) == GLFW.GLFW_PRESS) return true;
+        for (int k : keys) if (InputConstants.isKeyDown(mc.getWindow(), k)) return true;
         return false;
     }
 
     private static void msg(Minecraft mc, String s) {
-        if (mc.player != null) mc.player.displayClientMessage(Component.literal(s), true);
+        if (mc.player != null) mc.player.sendOverlayMessage(Component.literal(s));
     }
 
     private void tick(Minecraft mc) {
@@ -31,12 +30,12 @@ public class FramesMod implements ClientModInitializer {
             Playback.stop();
             return;
         }
-        boolean alt = down(mc, GLFW.GLFW_KEY_LEFT_ALT, GLFW.GLFW_KEY_RIGHT_ALT);
-        boolean ctrl = down(mc, GLFW.GLFW_KEY_LEFT_CONTROL);
-        boolean k = down(mc, GLFW.GLFW_KEY_K);
+        boolean alt = down(mc, InputConstants.KEY_LALT, InputConstants.KEY_RALT);
+        boolean ctrl = down(mc, InputConstants.KEY_LCONTROL);
+        boolean k = down(mc, InputConstants.KEY_K);
 
-        if (mc.screen == null) {
-            if (k && !kWas) mc.setScreen(new com.kartik.frames.screen.FrameScreen());
+        if (mc.gui.screen() == null) {
+            if (k && !kWas) mc.gui.setScreen(new com.kartik.frames.screen.FrameScreen());
 
             if (alt && !altWas) {
                 if (Recorder.active) {
