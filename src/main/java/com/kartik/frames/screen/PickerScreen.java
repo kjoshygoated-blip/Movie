@@ -1,9 +1,11 @@
 package com.kartik.frames.screen;
 
 import com.kartik.frames.Frame;
+import com.kartik.frames.Mobs;
 import com.kartik.frames.Replay;
+import com.kartik.frames.SkinSpoof;
 import com.kartik.frames.Storage;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
@@ -46,8 +48,8 @@ public class PickerScreen extends Screen {
         if (q.startsWith("@")) return;
         int y = 60, n = 0;
         for (EntityType<?> t : BuiltInRegistries.ENTITY_TYPE) {
-            if (t == EntityType.PLAYER || !t.canSummon()) continue;
             String id = BuiltInRegistries.ENTITY_TYPE.getKey(t).getPath();
+            if (id.equals("player") || !t.canSummon()) continue;
             if (!q.isEmpty() && !id.contains(q)) continue;
             Button b = Button.builder(Component.literal(id), x -> box.setValue(id))
                     .bounds(width / 2 - 100, y, 200, 20).build();
@@ -64,29 +66,29 @@ public class PickerScreen extends Screen {
         Replay r = new Replay();
         boolean forceUser = text.startsWith("@");
         if (forceUser) text = text.substring(1);
-        var mob = forceUser ? java.util.Optional.<EntityType<?>>empty() : EntityType.byString(text);
-        if (mob.isPresent()) {
+        EntityType<?> mob = forceUser ? null : Mobs.find(text);
+        if (mob != null) {
             r.player = false;
-            r.target = BuiltInRegistries.ENTITY_TYPE.getKey(mob.get()).toString();
+            r.target = Mobs.id(mob);
         } else if (text.matches("[A-Za-z0-9_]{1,16}")) {
             r.player = true;
             r.target = text;
-            com.kartik.frames.SkinSpoof.load(text);
+            SkinSpoof.load(text);
         } else return;
         frame.replays.add(r);
         Storage.selReplay = frame.replays.size() - 1;
         Storage.save();
-        minecraft.setScreen(parent);
+        minecraft.gui.setScreen(parent);
     }
 
     @Override
-    public void onClose() { minecraft.setScreen(parent); }
+    public void onClose() { minecraft.gui.setScreen(parent); }
 
     @Override
-    public void render(GuiGraphics g, int mx, int my, float delta) {
-        super.render(g, mx, my, delta);
-        g.drawCenteredString(font, title, width / 2, 12, 0xFFFFFFFF);
-        g.drawCenteredString(font, Component.literal("Type a mob (creeper) or a username (Notch). Use @name to force a username."),
+    public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float delta) {
+        super.extractRenderState(g, mx, my, delta);
+        g.centeredText(font, title, width / 2, 12, 0xFFFFFFFF);
+        g.centeredText(font, Component.literal("Type a mob (creeper) or a username (Notch). Use @name to force a username."),
                 width / 2, 22, 0xFFAAAAAA);
     }
 }
