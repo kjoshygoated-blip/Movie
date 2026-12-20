@@ -3,7 +3,7 @@ package com.kartik.frames.screen;
 import com.kartik.frames.Frame;
 import com.kartik.frames.Replay;
 import com.kartik.frames.Storage;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -55,7 +55,7 @@ public class FrameScreen extends Screen {
                 ry += 22;
             }
             addRenderableWidget(Button.builder(Component.literal("+ Add Replay"),
-                    b -> minecraft.setScreen(new PickerScreen(this, cur)))
+                    b -> minecraft.gui.setScreen(new PickerScreen(this, cur)))
                     .bounds(180, height - 30, 110, 20).build());
         }
         addRenderableWidget(Button.builder(Component.literal("Done"), b -> onClose())
@@ -63,11 +63,11 @@ public class FrameScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics g, int mx, int my, float delta) {
-        super.render(g, mx, my, delta);
-        g.drawCenteredString(font, title, width / 2, 12, 0xFFFFFFFF);
-        g.drawString(font, "Frames", 20, 22, 0xFFAAAAAA);
-        g.drawString(font, "Replays (click one to select it for recording)", 180, 22, 0xFFAAAAAA);
-        g.drawString(font, "Alt = record / stop    Ctrl = view Frame    K = this menu", 20, height - 46, 0xFFFFFF55);
+    public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float delta) {
+        super.extractRenderState(g, mx, my, delta);
+        g.centeredText(font, title, width / 2, 12, 0xFFFFFFFF);
+        g.text(font, Component.literal("Frames"), 20, 22, 0xFFAAAAAA);
+        g.text(font, Component.literal("Replays (click one to select it for recording)"), 180, 22, 0xFFAAAAAA);
+        g.text(font, Component.literal("Alt = record / stop    Ctrl = view Frame    K = this menu"), 20, height - 46, 0xFFFFFF55);
     }
 }
