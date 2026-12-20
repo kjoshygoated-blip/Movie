@@ -31,7 +31,6 @@ public final class Recorder {
         byte f = 0;
         if (p.isShiftKeyDown()) f |= 1;
         if (p.isSprinting()) f |= 2;
-        if (p.swinging) f |= 4;
         s.flags = f;
         buffer.add(s);
     }
