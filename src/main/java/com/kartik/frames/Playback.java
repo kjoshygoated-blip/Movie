@@ -4,7 +4,7 @@ import com.mojang.authlib.GameProfile;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.RemotePlayer;
-import net.minecraft.world.InteractionHand;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
@@ -13,7 +13,6 @@ import net.minecraft.world.entity.Mob;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 public final class Playback {
@@ -48,9 +47,9 @@ public final class Playback {
             e = new RemotePlayer(level, new GameProfile(UUID.randomUUID(), r.target));
             SkinSpoof.bind(e.getUUID(), r.target);
         } else {
-            Optional<EntityType<?>> t = EntityType.byString(r.target);
-            if (t.isEmpty()) return null;
-            e = t.get().create(level, EntitySpawnReason.COMMAND);
+            EntityType<?> t = Mobs.find(r.target);
+            if (t == null) return null;
+            e = t.create(level, EntitySpawnReason.COMMAND);
             if (e == null) return null;
         }
         e.setId(-7000 - n);
@@ -81,8 +80,7 @@ public final class Playback {
             stop();
             if (wasView) {
                 Minecraft mc = Minecraft.getInstance();
-                if (mc.player != null) mc.player.displayClientMessage(
-                        net.minecraft.network.chat.Component.literal("Playback finished"), true);
+                if (mc.player != null) mc.player.sendOverlayMessage(Component.literal("Playback finished"));
             }
         }
     }
@@ -96,7 +94,6 @@ public final class Playback {
             le.setYHeadRot(s.head);
             le.setYBodyRot(s.body);
             le.setSprinting((s.flags & 2) != 0);
-            if ((s.flags & 4) != 0 && !le.swinging) le.swing(InteractionHand.MAIN_HAND);
         }
     }
 
