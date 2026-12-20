@@ -1,9 +1,9 @@
 package com.kartik.frames;
 
 import com.google.gson.JsonParser;
-import com.mojang.authlib.yggdrasil.ProfileResult;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.player.PlayerSkin;
+import net.minecraft.world.item.component.ResolvableProfile;
 
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -16,7 +16,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /** Client-side only: makes an entity render with another player's skin (visual only). */
 public final class SkinSpoof {
-    private static final Map<String, PlayerSkin> CACHE = new ConcurrentHashMap<>();
+    private static final Map<String, ResolvableProfile> CACHE = new ConcurrentHashMap<>();
     private static final Set<String> LOADING = ConcurrentHashMap.newKeySet();
     private static final Map<UUID, String> BOUND = new ConcurrentHashMap<>();
 
@@ -29,7 +29,10 @@ public final class SkinSpoof {
 
     public static PlayerSkin get(UUID entity) {
         String n = BOUND.get(entity);
-        return n == null ? null : CACHE.get(n.toLowerCase());
+        if (n == null) return null;
+        ResolvableProfile rp = CACHE.get(n.toLowerCase());
+        if (rp == null) return null;
+        return Minecraft.getInstance().playerSkinRenderCache().getOrDefault(rp).playerSkin();
     }
 
     public static void load(String name) {
@@ -46,10 +49,9 @@ public final class SkinSpoof {
                 UUID uuid = UUID.fromString(id.replaceFirst(
                         "(\\p{XDigit}{8})(\\p{XDigit}{4})(\\p{XDigit}{4})(\\p{XDigit}{4})(\\p{XDigit}+)", "$1-$2-$3-$4-$5"));
                 Minecraft mc = Minecraft.getInstance();
-                ProfileResult res = mc.getMinecraftSessionService().fetchProfile(uuid, true);
-                if (res == null) return;
-                mc.execute(() -> mc.getSkinManager().getOrLoad(res.profile())
-                        .thenAccept(o -> o.ifPresent(s -> CACHE.put(key, s))));
+                mc.execute(() -> ResolvableProfile.createUnresolved(uuid)
+                        .resolveProfile(mc.services().profileResolver())
+                        .thenAccept(p -> CACHE.put(key, ResolvableProfile.createResolved(p))));
             } catch (Exception e) {
                 e.printStackTrace();
             } finally {
