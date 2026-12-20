@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "kartikframes",
+  "version": "${version}",
+  "name": "Kartik Frames",
+  "description": "Record and replay takes for Minecraft videos. Pick any mob or a username's skin.",
+  "authors": ["kartikdebest"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": { "client": ["com.kartik.frames.FramesMod"] },
+  "mixins": ["kartikframes.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
