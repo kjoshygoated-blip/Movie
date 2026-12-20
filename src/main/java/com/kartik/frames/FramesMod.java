@@ -16,7 +16,7 @@ public class FramesMod implements ClientModInitializer {
     }
 
     private static boolean down(Minecraft mc, int... keys) {
-        for (int k : keys) if (InputConstants.isKeyDown(mc.getWindow(), k)) return true;
+        for (int k : keys) if (InputConstants.isKeyDown(k)) return true;
         return false;
     }
 
